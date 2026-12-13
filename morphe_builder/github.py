@@ -4,9 +4,9 @@ import os
 import re
 import tempfile
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import quote
 
 from .http import HttpClient
@@ -14,6 +14,45 @@ from .manifest import sha256_file
 from .models import DownloadResult, ReleaseAsset, ReleaseInfo, SourceConfig
 
 API = "https://api.github.com"
+_T = TypeVar("_T")
+_WRITE_RETRY_ATTEMPTS = 3
+
+
+class _UnrecoveredType:
+    pass
+
+
+_UNRECOVERED = _UnrecoveredType()
+
+
+def _response_status(exc: Exception) -> int | None:
+    status = getattr(getattr(exc, "response", None), "status_code", None)
+    return int(status) if status is not None else None
+
+
+def _is_retryable_write_error(status: int | None) -> bool:
+    return status is None or status >= 500 or status == 429
+
+
+def _retry_write(
+    action: Callable[[int], _T],
+    *,
+    on_error: Callable[[int, Exception, int | None], _T | _UnrecoveredType] | None = None,
+) -> _T:
+    """Retry transient GitHub write failures and invoke optional partial-success recovery."""
+    for attempt in range(1, _WRITE_RETRY_ATTEMPTS + 1):
+        try:
+            return action(attempt)
+        except Exception as exc:
+            status = _response_status(exc)
+            if on_error is not None:
+                recovered = on_error(attempt, exc, status)
+                if not isinstance(recovered, _UnrecoveredType):
+                    return recovered
+            if attempt == _WRITE_RETRY_ATTEMPTS or not _is_retryable_write_error(status):
+                raise
+            time.sleep(attempt * 2)
+    raise AssertionError("unreachable")
 
 
 class GitHubError(RuntimeError):
@@ -125,11 +164,20 @@ class GitHubClient:
         return self._release(target_repo, raw)
 
     def delete_release(self, release: ReleaseInfo) -> None:
-        self.http.request_json(
-            "DELETE",
-            f"{API}/repos/{release.repo}/releases/{release.id}",
-            github=True,
-        )
+        def attempt(_: int) -> None:
+            self.http.request_json(
+                "DELETE",
+                f"{API}/repos/{release.repo}/releases/{release.id}",
+                github=True,
+            )
+
+        def on_error(attempt_num: int, _exc: Exception, status: int | None) -> None | _UnrecoveredType:
+            # A prior attempt may have deleted the release before returning 5xx or dropping the connection.
+            if attempt_num > 1 and status == 404:
+                return None
+            return _UNRECOVERED
+
+        _retry_write(attempt, on_error=on_error)
 
     def prune_build_releases(
         self,
@@ -157,46 +205,60 @@ class GitHubClient:
         target_repo = repo or self.repository
         if not target_repo:
             raise GitHubError("No target GitHub repository configured")
-        raw = self.http.request_json(
-            "POST",
-            f"{API}/repos/{target_repo}/releases",
-            github=True,
-            json_data={
-                "tag_name": tag,
-                "name": name,
-                "body": body,
-                "draft": False,
-                "prerelease": False,
-                "generate_release_notes": False,
-            },
-        )
-        return self._release(target_repo, raw)
+
+        def attempt(_: int) -> ReleaseInfo:
+            raw = self.http.request_json(
+                "POST",
+                f"{API}/repos/{target_repo}/releases",
+                github=True,
+                json_data={
+                    "tag_name": tag,
+                    "name": name,
+                    "body": body,
+                    "draft": False,
+                    "prerelease": False,
+                    "generate_release_notes": False,
+                },
+            )
+            return self._release(target_repo, raw)
+
+        def on_error(_attempt_num: int, _exc: Exception, status: int | None) -> ReleaseInfo | _UnrecoveredType:
+            # GitHub occasionally persists a release and then returns 5xx (or 422 on a subsequent retry).
+            if status is None or status >= 500 or status == 422:
+                existing = self.get_release_by_tag(tag, repo=target_repo)
+                if existing is not None:
+                    return existing
+            return _UNRECOVERED
+
+        return _retry_write(attempt, on_error=on_error)
 
     def upload_asset(self, release: ReleaseInfo, path: Path, content_type: str = "application/octet-stream") -> None:
         if not self.repository:
             raise GitHubError("No target GitHub repository configured")
         upload_url = f"https://uploads.github.com/repos/{self.repository}/releases/{release.id}/assets"
         headers = self.http._headers(github=True, extra={"Content-Type": content_type})
-        last_error: Exception | None = None
-        for attempt in range(1, 4):
-            try:
-                with path.open("rb") as handle:
-                    response = self.http.session.post(
-                        upload_url,
-                        headers=headers,
-                        params={"name": path.name},
-                        data=handle,
-                        timeout=(20, 300),
-                    )
-                response.raise_for_status()
-                return
-            except Exception as exc:
-                last_error = exc
-                status = getattr(getattr(exc, "response", None), "status_code", None)
-                if attempt == 3 or (status is not None and status < 500 and status != 429):
-                    raise
-                time.sleep(attempt * 2)
-        raise GitHubError(f"Failed to upload {path.name}: {last_error}")
+
+        def attempt(_: int) -> None:
+            with path.open("rb") as handle:
+                response = self.http.session.post(
+                    upload_url,
+                    headers=headers,
+                    params={"name": path.name},
+                    data=handle,
+                    timeout=(20, 300),
+                )
+            response.raise_for_status()
+
+        def on_error(attempt_num: int, _exc: Exception, status: int | None) -> None | _UnrecoveredType:
+            if attempt_num > 1 and status == 422:
+                refreshed = self.get_release_by_tag(release.tag, repo=release.repo)
+                if refreshed is not None:
+                    matches = [asset for asset in refreshed.assets if asset.name == path.name]
+                    if len(matches) == 1 and self._asset_matches(matches[0], path):
+                        return None
+            return _UNRECOVERED
+
+        _retry_write(attempt, on_error=on_error)
 
     def _asset_matches(self, asset: ReleaseAsset, path: Path) -> bool:
         local_digest = sha256_file(path)

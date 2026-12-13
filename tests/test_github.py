@@ -1,11 +1,20 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+import requests
 
 from morphe_builder.cli import _release_is_complete
 from morphe_builder.github import GitHubClient, GitHubError
 from morphe_builder.models import ReleaseAsset, ReleaseInfo
+
+
+def _http_error(status_code: int) -> requests.HTTPError:
+    response = requests.Response()
+    response.status_code = status_code
+    return requests.HTTPError(f"{status_code} Error", response=response)
 
 
 class GitHubTests(unittest.TestCase):
@@ -119,6 +128,103 @@ class GitHubTests(unittest.TestCase):
                 published = client.publish_release("tag", "name", "body", files)
             self.assertEqual(published, complete)
             self.assertEqual({call.args[1].name for call in upload.call_args_list}, {"app.apk", "SHA256SUMS"})
+
+    def test_create_release_recovers_when_500_actually_created_release(self):
+        created = ReleaseInfo(42, "o/r", "tag", "name", False, False, "2026-12-10T17:11:23Z", ())
+        client = GitHubClient.__new__(GitHubClient)
+        client.repository = "o/r"
+        client.http = MagicMock()
+        client.http.request_json.side_effect = _http_error(500)
+        with (
+            patch.object(client, "get_release_by_tag", return_value=created) as lookup,
+            patch("morphe_builder.github.time.sleep") as sleep,
+        ):
+            release = client.create_release("tag", "name", "body")
+        self.assertEqual(release, created)
+        client.http.request_json.assert_called_once()
+        lookup.assert_called_once_with("tag", repo="o/r")
+        sleep.assert_not_called()
+
+    def test_create_release_retries_transient_500_before_succeeding(self):
+        client = GitHubClient.__new__(GitHubClient)
+        client.repository = "o/r"
+        client.http = MagicMock()
+        client.http.request_json.side_effect = [
+            _http_error(500),
+            {
+                "id": 99,
+                "tag_name": "tag",
+                "name": "name",
+                "prerelease": False,
+                "draft": False,
+                "published_at": "2026-12-10T17:11:23Z",
+                "assets": [],
+            },
+        ]
+        with (
+            patch.object(client, "get_release_by_tag", return_value=None) as lookup,
+            patch("morphe_builder.github.time.sleep") as sleep,
+        ):
+            release = client.create_release("tag", "name", "body")
+        self.assertEqual(release.id, 99)
+        self.assertEqual(client.http.request_json.call_count, 2)
+        lookup.assert_called_once_with("tag", repo="o/r")
+        sleep.assert_called_once_with(2)
+
+    def test_create_release_raises_422_without_retrying_when_release_missing(self):
+        client = GitHubClient.__new__(GitHubClient)
+        client.repository = "o/r"
+        client.http = MagicMock()
+        client.http.request_json.side_effect = _http_error(422)
+        with (
+            patch.object(client, "get_release_by_tag", return_value=None),
+            patch("morphe_builder.github.time.sleep") as sleep,
+            self.assertRaises(requests.HTTPError),
+        ):
+            client.create_release("tag", "name", "body")
+        client.http.request_json.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_delete_release_treats_404_on_retry_as_deleted(self):
+        release = ReleaseInfo(10, "o/r", "tag", "name", False, False, None, ())
+        client = GitHubClient.__new__(GitHubClient)
+        client.http = MagicMock()
+        client.http.request_json.side_effect = [_http_error(500), _http_error(404)]
+        with patch("morphe_builder.github.time.sleep") as sleep:
+            client.delete_release(release)
+        self.assertEqual(client.http.request_json.call_count, 2)
+        sleep.assert_called_once_with(2)
+
+    def test_upload_asset_recovers_when_retry_sees_422_and_matching_asset(self):
+        with tempfile.TemporaryDirectory() as temp:
+            asset_path = Path(temp) / "app.apk"
+            asset_path.write_bytes(b"apk-bytes")
+            release = ReleaseInfo(10, "o/r", "tag", "name", False, False, None, ())
+            refreshed = ReleaseInfo(
+                10,
+                "o/r",
+                "tag",
+                "name",
+                False,
+                False,
+                None,
+                (ReleaseAsset(1, "app.apk", "api", "browser", 9, "sha256:unused"),),
+            )
+            client = GitHubClient.__new__(GitHubClient)
+            client.repository = "o/r"
+            client.http = SimpleNamespace(
+                _headers=lambda **_kwargs: {},
+                session=MagicMock(),
+            )
+            client.http.session.post.side_effect = [_http_error(500), _http_error(422)]
+            with (
+                patch.object(client, "get_release_by_tag", return_value=refreshed),
+                patch.object(client, "_asset_matches", return_value=True),
+                patch("morphe_builder.github.time.sleep") as sleep,
+            ):
+                client.upload_asset(release, asset_path)
+            self.assertEqual(client.http.session.post.call_count, 2)
+            sleep.assert_called_once_with(2)
 
 
 if __name__ == "__main__":
