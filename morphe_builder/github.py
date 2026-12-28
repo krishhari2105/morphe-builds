@@ -179,6 +179,22 @@ class GitHubClient:
 
         _retry_write(attempt, on_error=on_error)
 
+    def delete_tag(self, repo: str, tag: str) -> None:
+        def attempt(_: int) -> None:
+            self.http.request_json(
+                "DELETE",
+                f"{API}/repos/{repo}/git/refs/tags/{quote(tag, safe='')}",
+                github=True,
+            )
+
+        def on_error(_attempt_num: int, _exc: Exception, status: int | None) -> None | _UnrecoveredType:
+            # GitHub returns 422 (Reference does not exist) or 404 if the tag was already removed.
+            if status in {404, 422}:
+                return None
+            return _UNRECOVERED
+
+        _retry_write(attempt, on_error=on_error)
+
     def prune_build_releases(
         self,
         source: str,
@@ -198,6 +214,7 @@ class GitHubClient:
             if release_source != source:
                 continue
             self.delete_release(release)
+            self.delete_tag(release.repo, release.tag)
             deleted.append(release)
         return deleted
 

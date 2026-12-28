@@ -81,11 +81,13 @@ class GitHubTests(unittest.TestCase):
         client = GitHubClient.__new__(GitHubClient)
         with (
             patch.object(client, "list_releases", return_value=[current, old_stable, old_dev, piko]),
-            patch.object(client, "delete_release") as delete,
+            patch.object(client, "delete_release") as delete_release,
+            patch.object(client, "delete_tag") as delete_tag,
         ):
             deleted = client.prune_build_releases("morphe", current, ["morphe", "morphe-dev", "piko"])
         self.assertEqual(deleted, [old_stable])
-        delete.assert_called_once_with(old_stable)
+        delete_release.assert_called_once_with(old_stable)
+        delete_tag.assert_called_once_with(old_stable.repo, old_stable.tag)
 
     def test_publish_resumes_an_incomplete_release(self):
         with tempfile.TemporaryDirectory() as temp:
