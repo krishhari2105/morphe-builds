@@ -15,6 +15,8 @@
       --rust-dark: #89331f;
       --night: #1b1b18;
       --white: #f9f8f3;
+      --alert-bg: #fff2ec;
+      --alert-border: #d96b4d;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -28,11 +30,28 @@
     .nav-links a { text-decoration:none; }
     .nav-links a:hover { color:var(--rust); }
     .nav-cta { background:var(--ink); color:var(--white); padding:.65rem 1rem; border-radius:999px; font-weight:700; }
-    .hero { display:grid; grid-template-columns:1.2fr .8fr; gap:4rem; padding:6rem 0 5rem; align-items:end; }
+    .hero { display:grid; grid-template-columns:1.2fr .8fr; gap:4rem; padding:5rem 0 4rem; align-items:end; }
     .kicker { color:var(--rust); font-size:.75rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
     h1 { max-width:760px; font-size:clamp(3.2rem,7.5vw,7.4rem); line-height:.88; letter-spacing:-.085em; margin:1rem 0 0; }
     .hero-note { max-width:360px; margin:0 0 .4rem; color:var(--soft-ink); font:clamp(1.25rem,2.2vw,1.85rem)/1.2 Georgia, 'Times New Roman', serif; }
     .hero-note em { color:var(--rust); }
+
+    .notice {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1.25rem;
+      background:var(--alert-bg);
+      border:1.5px solid var(--alert-border);
+      border-radius:20px;
+      padding:1.1rem 1.35rem;
+      margin:0 0 2.5rem;
+    }
+    .notice-body { max-width:760px; }
+    .notice-label { color:var(--rust-dark); font-size:.72rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-bottom:.25rem; }
+    .notice p { margin:0; font-size:.92rem; line-height:1.45; color:var(--ink); }
+    .notice .button { flex:none; white-space:nowrap; }
+
     .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; border-top:1px solid var(--ink); padding-top:1rem; margin-bottom:1.4rem; }
     h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.14em; margin:0; }
     .section-note { color:var(--soft-ink); font-size:.85rem; }
@@ -47,11 +66,12 @@
     .tagline { font:1.05rem/1.25 Georgia, 'Times New Roman', serif; margin:0; max-width:280px; }
     .meta { color:var(--soft-ink); font-size:.78rem; line-height:1.55; margin-top:auto; padding-top:2rem; }
     .actions { display:flex; gap:.6rem; margin-top:1rem; }
-    .button { border:1px solid var(--ink); border-radius:999px; text-decoration:none; padding:.7rem .9rem; font-size:.8rem; font-weight:800; text-align:center; flex:1; }
+    .button { border:1px solid var(--ink); border-radius:999px; text-decoration:none; padding:.7rem .9rem; font-size:.8rem; font-weight:800; text-align:center; flex:1; cursor:pointer; font-family:inherit; display:inline-block; }
     .button.primary { background:var(--rust); border-color:var(--rust); color:var(--white); }
-    .button.primary:hover { background:var(--rust-dark); }
-    .button.secondary { background:transparent; }
+    .button.primary:hover { background:var(--rust-dark); border-color:var(--rust-dark); }
+    .button.secondary { background:transparent; color:inherit; }
     .apps .card:first-child .button.secondary { border-color:#77756c; }
+
     .help { display:grid; grid-template-columns:.85fr 1.15fr; gap:2.5rem; background:var(--night); color:var(--white); padding:2.2rem; margin:5rem 0 1rem; border-radius:24px; }
     .help strong { display:block; color:#e56a47; font:2rem/1.05 Georgia, serif; }
     .help p { margin:0; color:#c5c2b9; max-width:510px; font-size:.92rem; line-height:1.5; }
@@ -60,6 +80,34 @@
     .microg-card .kicker { color:#e56a47; }
     .microg-card h3 { color:var(--white); font-size:1.8rem; margin:0; }
     .microg-card .button { align-self:flex-start; flex:none; padding:.7rem 1.25rem; margin-top:.25rem; }
+
+    dialog.microg-dialog {
+      width:min(100% - 2rem, 520px);
+      background:var(--white);
+      color:var(--ink);
+      border:1.5px solid var(--ink);
+      border-radius:24px;
+      padding:1.65rem;
+      box-shadow:0 24px 60px rgba(0, 0, 0, .28);
+    }
+    dialog:modal {
+      overscroll-behavior:contain;
+    }
+    dialog::backdrop {
+      background:rgba(23, 23, 20, .62);
+      overflow:hidden;
+      overscroll-behavior:contain;
+    }
+    .dialog-kicker { color:var(--rust); font-size:.72rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; margin:0 0 .35rem; }
+    dialog.microg-dialog h1 { font-size:1.75rem; line-height:1.12; letter-spacing:-.04em; margin:0 0 .75rem; max-width:none; }
+    .dialog-lead { margin:0 0 1rem; color:var(--soft-ink); font-size:.94rem; line-height:1.5; }
+    .dialog-steps { margin:0 0 1.2rem; padding-left:1.25rem; font-size:.92rem; line-height:1.6; }
+    .dialog-steps li + li { margin-top:.35rem; }
+    .dialog-check { display:flex; align-items:flex-start; gap:.55rem; font-size:.86rem; color:var(--soft-ink); margin:0 0 1.25rem; cursor:pointer; }
+    .dialog-check input { margin-top:.18rem; accent-color:var(--rust); width:16px; height:16px; flex:none; }
+    .dialog-actions { display:flex; flex-direction:column; gap:.6rem; }
+    .dialog-actions .row { display:flex; gap:.6rem; }
+
     footer { display:flex; justify-content:space-between; gap:1rem; padding:1.5rem 0 3rem; color:var(--soft-ink); font-size:.75rem; border-top:1px solid var(--rule); }
     .empty { color:var(--soft-ink); border:1px dashed var(--rule); padding:1rem; border-radius:16px; grid-column:1 / -1; }
     :focus-visible { outline:3px solid var(--rust); outline-offset:3px; }
@@ -70,10 +118,13 @@
       .shell { width:min(100% - 2rem, 620px); }
       .nav { min-height:64px; }
       .nav-links a:not(.nav-cta) { display:none; }
-      .hero { grid-template-columns:1fr; gap:2rem; padding:4rem 0 4rem; }
+      .hero { grid-template-columns:1fr; gap:2rem; padding:3.5rem 0 2.5rem; }
       .hero-note { margin-left:0; }
+      .notice { flex-direction:column; align-items:flex-start; }
+      .notice .button { width:100%; }
       .grid, .help { grid-template-columns:1fr; }
       .help { gap:1.5rem; margin-top:3.5rem; padding:1.5rem; }
+      .dialog-actions .row { flex-direction:column; }
       footer { flex-direction:column; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
@@ -83,13 +134,21 @@
   <div class="shell">
     <nav class="nav" aria-label="Main navigation">
       <a class="wordmark" href="./"><span class="mark">M</span><span>Morphe Builds by Krish</span></a>
-      <div class="nav-links"><a href="#apps">Apps</a><a class="nav-cta" href="#microg">MicroG &amp; Install</a></div>
+      <div class="nav-links"><a href="#apps">Apps</a><a class="nav-cta" href="#microg">MicroG 8.0 &amp; Install</a></div>
     </nav>
 
     <header class="hero">
       <div><div class="kicker">Family Morphe Builds</div><h1>Patched apps<br>made <span style="color:var(--rust)">simple.</span></h1></div>
       <p class="hero-note">Latest stable Morphe builds of YouTube, YouTube Music, and Reddit — ready to <em>install.</em></p>
     </header>
+
+    <aside class="notice" aria-label="Important MicroG 8.0 update">
+      <div class="notice-body">
+        <div class="notice-label">Required update · Morphe 2.8.0+</div>
+        <p>YouTube and YouTube Music now require <strong>Morphe MicroG 8.0</strong> (a new separate app with its own package name, built-in PO token generator, and Morphe API). Install 8.0 first, then uninstall your old <strong>MicroG 7.x</strong> app.</p>
+      </div>
+      <a class="button primary" href="https://github.com/MorpheApp/MicroG-RE/releases/latest" target="_blank" rel="noopener">Get MicroG 8.0</a>
+    </aside>
 
     <section id="apps" class="apps">
       <div class="section-head"><h2>Apps</h2><span class="section-note">Stable Morphe builds only</span></div>
@@ -98,31 +157,107 @@
 
     <section id="microg" class="help">
       <div>
-        <strong>Install in a minute.</strong>
+        <strong>Upgrade to MicroG 8.0 first.</strong>
         <ol class="steps">
-          <li>Install <strong>Morphe MicroG (MicroG RE)</strong> first if you use YouTube or YouTube Music.</li>
-          <li>Download the app APK you want from above.</li>
-          <li>Open the APK and allow your browser or file manager to install unknown apps if Android asks.</li>
-          <li>Future updates use the same signing key, so they install cleanly over earlier builds.</li>
+          <li>Download and install the new <strong>Morphe MicroG 8.0</strong> (separate package name).</li>
+          <li>Uninstall your old <strong>MicroG 7.x</strong> app so there are no conflicts.</li>
+          <li>Install the latest YouTube or YouTube Music APK from above (Reddit doesn't need MicroG).</li>
+          <li>Open MicroG 8.0 if prompted and sign in to your Google account.</li>
         </ol>
       </div>
       <div class="microg-card">
         <div>
-          <div class="kicker">Required companion</div>
-          <h3>Morphe MicroG (MicroG RE)</h3>
-          <p style="margin-top:.55rem">MicroG RE is required for patched YouTube and YouTube Music to sign in to your Google account and run properly. Reddit does not need MicroG.</p>
+          <div class="kicker">Required for YouTube &amp; YT Music</div>
+          <h3>Morphe MicroG 8.0</h3>
+          <p style="margin-top:.55rem">Starting with Morphe stable 2.8.0, patched YouTube and YouTube Music require the new standalone MicroG 8.0 app with PO token generation and the Morphe API instead of legacy spoofing.</p>
         </div>
-        <a class="button primary" href="https://github.com/MorpheApp/MicroG-RE/releases/latest" target="_blank" rel="noopener">Download latest MicroG RE</a>
+        <a class="button primary" href="https://github.com/MorpheApp/MicroG-RE/releases/latest" target="_blank" rel="noopener">Download latest MicroG 8.0</a>
       </div>
     </section>
 
     <footer><span id="updated">Catalog loading…</span><span>Built for family Android devices.</span></footer>
   </div>
+
+  <dialog id="microg-dialog" class="microg-dialog" closedby="any" aria-labelledby="microg-dialog-title">
+    <p class="dialog-kicker">Action required · Morphe 2.8.0+</p>
+    <h1 id="microg-dialog-title">Switch to MicroG 8.0 first</h1>
+    <p class="dialog-lead">This <strong id="microg-app-name">app</strong> build requires the new standalone <strong>Morphe MicroG 8.0</strong> app (separate package name with PO token generator &amp; Morphe API).</p>
+    <ol class="dialog-steps">
+      <li>Install the new <strong>Morphe MicroG 8.0</strong> first.</li>
+      <li>Uninstall the old <strong>MicroG 7.x</strong> app.</li>
+      <li>Then install the patched <span id="microg-app-name-step">app</span> APK.</li>
+    </ol>
+    <label class="dialog-check">
+      <input type="checkbox" id="microg-ack">
+      <span>Don't remind me again on this device (I've installed MicroG 8.0 and removed 7.x).</span>
+    </label>
+    <form method="dialog" class="dialog-actions">
+      <a class="button primary" href="https://github.com/MorpheApp/MicroG-RE/releases/latest" target="_blank" rel="noopener" autofocus>Download MicroG 8.0</a>
+      <div class="row">
+        <button type="submit" value="download" class="button secondary" id="microg-continue">Continue to app APK</button>
+        <button type="submit" value="cancel" class="button secondary">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
 <script>
   const ALLOWED = ['youtube', 'yt-music', 'reddit'];
+  const NEEDS_MICROG = new Set(['youtube', 'yt-music']);
+  const ACK_KEY = 'morphe_microg_8_ack';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const size = bytes => bytes ? `${(bytes / 1048576).toFixed(1)} MB` : 'APK';
-  const card = (app, index) => `<article class="card"><div class="card-top"><span class="app-number">${String(index + 1).padStart(2, '0')}</span><span class="source">${esc(app.source || 'Morphe')}</span></div><h3>${esc(app.name)}</h3><p class="tagline">${esc(app.tagline)}</p><div class="meta">Version ${esc(app.version || 'latest')} · ${size(app.size)}<br>Updated ${esc(new Date(app.updated_at).toLocaleDateString())}</div><div class="actions"><a class="button primary" href="${esc(app.download_url)}">Download</a><a class="button secondary" href="${esc(app.release_url)}">Details</a></div></article>`;
+
+  const dialog = document.querySelector('#microg-dialog');
+  const ackCheckbox = document.querySelector('#microg-ack');
+  const appNameEl = document.querySelector('#microg-app-name');
+  const appNameStepEl = document.querySelector('#microg-app-name-step');
+  let pendingUrl = '';
+
+  const isAcked = () => {
+    try { return localStorage.getItem(ACK_KEY) === '1'; } catch { return false; }
+  };
+  const setAcked = () => {
+    try { localStorage.setItem(ACK_KEY, '1'); } catch {}
+  };
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e, d) => {
+      const r = d.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+    dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+  }
+
+  dialog.addEventListener('close', () => {
+    const choice = dialog.returnValue;
+    const url = pendingUrl;
+    dialog.returnValue = '';
+    pendingUrl = '';
+    if (choice === 'download' && url) {
+      if (ackCheckbox.checked) setAcked();
+      window.location.href = url;
+    }
+  });
+
+  const card = (app, index) => {
+    const microgAttr = NEEDS_MICROG.has(app.app) ? ` data-needs-microg="true" data-app-name="${esc(app.name)}"` : '';
+    return `<article class="card"><div class="card-top"><span class="app-number">${String(index + 1).padStart(2, '0')}</span><span class="source">${esc(app.source || 'Morphe')}</span></div><h3>${esc(app.name)}</h3><p class="tagline">${esc(app.tagline)}</p><div class="meta">Version ${esc(app.version || 'latest')} · ${size(app.size)}<br>Updated ${esc(new Date(app.updated_at).toLocaleDateString())}</div><div class="actions"><a class="button primary" href="${esc(app.download_url)}"${microgAttr}>Download</a><a class="button secondary" href="${esc(app.release_url)}">Details</a></div></article>`;
+  };
+
+  document.querySelector('#app-grid').addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-needs-microg="true"]');
+    if (!link || isAcked() || typeof dialog.showModal !== 'function') return;
+    event.preventDefault();
+    pendingUrl = link.href;
+    const name = link.dataset.appName || 'app';
+    appNameEl.textContent = name;
+    appNameStepEl.textContent = name;
+    ackCheckbox.checked = false;
+    dialog.showModal();
+  });
+
   fetch('catalog.json').then(response => response.json()).then(data => {
     const order = new Map(ALLOWED.map((key, index) => [key, index]));
     const apps = (data.apps || [])
