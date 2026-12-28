@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Morphe Builds — patched apps</title>
+  <title>Morphe Builds — YouTube, YouTube Music &amp; Reddit</title>
   <style>
     :root {
       color-scheme: light;
@@ -28,56 +28,52 @@
     .nav-links a { text-decoration:none; }
     .nav-links a:hover { color:var(--rust); }
     .nav-cta { background:var(--ink); color:var(--white); padding:.65rem 1rem; border-radius:999px; font-weight:700; }
-    .hero { display:grid; grid-template-columns:1.2fr .8fr; gap:4rem; padding:7rem 0 6rem; align-items:end; }
+    .hero { display:grid; grid-template-columns:1.2fr .8fr; gap:4rem; padding:6rem 0 5rem; align-items:end; }
     .kicker { color:var(--rust); font-size:.75rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
-    h1 { max-width:760px; font-size:clamp(3.5rem,8vw,7.9rem); line-height:.88; letter-spacing:-.085em; margin:1rem 0 0; }
-    .hero-note { max-width:360px; margin:0 0 .4rem; color:var(--soft-ink); font:clamp(1.35rem,2.4vw,2rem)/1.15 Georgia, 'Times New Roman', serif; }
+    h1 { max-width:760px; font-size:clamp(3.2rem,7.5vw,7.4rem); line-height:.88; letter-spacing:-.085em; margin:1rem 0 0; }
+    .hero-note { max-width:360px; margin:0 0 .4rem; color:var(--soft-ink); font:clamp(1.25rem,2.2vw,1.85rem)/1.2 Georgia, 'Times New Roman', serif; }
     .hero-note em { color:var(--rust); }
     .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; border-top:1px solid var(--ink); padding-top:1rem; margin-bottom:1.4rem; }
     h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.14em; margin:0; }
     .section-note { color:var(--soft-ink); font-size:.85rem; }
-    .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:1.25rem; }
-    .card { background:var(--white); border:1px solid var(--rule); border-radius:24px; min-height:280px; padding:1.35rem; display:flex; flex-direction:column; position:relative; }
-    .featured .card:first-child { background:var(--night); color:var(--white); border-color:var(--night); }
-    .featured .card:first-child .muted, .featured .card:first-child .meta { color:#bcbab1; }
+    .grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:1.25rem; }
+    .card { background:var(--white); border:1px solid var(--rule); border-radius:24px; min-height:290px; padding:1.35rem; display:flex; flex-direction:column; position:relative; }
+    .apps .card:first-child { background:var(--night); color:var(--white); border-color:var(--night); }
+    .apps .card:first-child .meta { color:#bcbab1; }
     .card-top { display:flex; justify-content:space-between; align-items:start; }
     .app-number { color:var(--rust); font:1.4rem Georgia, serif; }
     .source { color:var(--rust); font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    h3 { font-size:clamp(1.8rem,3vw,2.8rem); letter-spacing:-.065em; margin:3.1rem 0 .35rem; }
-    .tagline { font:1.1rem/1.2 Georgia, 'Times New Roman', serif; margin:0; max-width:300px; }
+    h3 { font-size:clamp(1.7rem,2.5vw,2.4rem); letter-spacing:-.055em; margin:2.8rem 0 .35rem; }
+    .tagline { font:1.05rem/1.25 Georgia, 'Times New Roman', serif; margin:0; max-width:280px; }
     .meta { color:var(--soft-ink); font-size:.78rem; line-height:1.55; margin-top:auto; padding-top:2rem; }
     .actions { display:flex; gap:.6rem; margin-top:1rem; }
     .button { border:1px solid var(--ink); border-radius:999px; text-decoration:none; padding:.7rem .9rem; font-size:.8rem; font-weight:800; text-align:center; flex:1; }
     .button.primary { background:var(--rust); border-color:var(--rust); color:var(--white); }
     .button.primary:hover { background:var(--rust-dark); }
     .button.secondary { background:transparent; }
-    .featured .card:first-child .button.secondary { border-color:#77756c; }
-    details { margin:5rem 0 0; }
-    summary { cursor:pointer; border-top:1px solid var(--ink); padding:1rem 0; font-weight:800; list-style:none; display:flex; justify-content:space-between; }
-    summary::after { content:'+'; color:var(--rust); font-size:1.2rem; }
-    details[open] summary::after { content:'−'; }
-    .other-grid { margin-top:1.5rem; grid-template-columns:repeat(3, minmax(0,1fr)); }
-    .other-grid .card { min-height:225px; }
-    .other-grid h3 { font-size:1.8rem; margin-top:2.3rem; }
-    .help { display:grid; grid-template-columns:.8fr 1.2fr; gap:2.5rem; background:var(--night); color:var(--white); padding:2.2rem; margin:6rem 0 1rem; border-radius:24px; }
-    .help strong { display:block; color:#e56a47; font:2rem/1 Georgia, serif; }
-    .help p { margin:0; color:#c5c2b9; max-width:510px; font-size:.92rem; }
-    .microg-card { border:1px solid #4d4b44; border-radius:18px; padding:1.35rem; display:flex; flex-direction:column; gap:.7rem; }
+    .apps .card:first-child .button.secondary { border-color:#77756c; }
+    .help { display:grid; grid-template-columns:.85fr 1.15fr; gap:2.5rem; background:var(--night); color:var(--white); padding:2.2rem; margin:5rem 0 1rem; border-radius:24px; }
+    .help strong { display:block; color:#e56a47; font:2rem/1.05 Georgia, serif; }
+    .help p { margin:0; color:#c5c2b9; max-width:510px; font-size:.92rem; line-height:1.5; }
+    .steps { margin:1.1rem 0 0; padding-left:1.2rem; color:#d7d4cb; font-size:.9rem; line-height:1.65; }
+    .microg-card { border:1px solid #4d4b44; border-radius:18px; padding:1.45rem; display:flex; flex-direction:column; gap:.75rem; justify-content:space-between; }
     .microg-card .kicker { color:#e56a47; }
     .microg-card h3 { color:var(--white); font-size:1.8rem; margin:0; }
-    .microg-card .button { align-self:flex-start; margin-top:.25rem; }
+    .microg-card .button { align-self:flex-start; flex:none; padding:.7rem 1.25rem; margin-top:.25rem; }
     footer { display:flex; justify-content:space-between; gap:1rem; padding:1.5rem 0 3rem; color:var(--soft-ink); font-size:.75rem; border-top:1px solid var(--rule); }
-    .empty { color:var(--soft-ink); border:1px dashed var(--rule); padding:1rem; }
+    .empty { color:var(--soft-ink); border:1px dashed var(--rule); padding:1rem; border-radius:16px; grid-column:1 / -1; }
     :focus-visible { outline:3px solid var(--rust); outline-offset:3px; }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+    }
     @media (max-width: 760px) {
       .shell { width:min(100% - 2rem, 620px); }
       .nav { min-height:64px; }
       .nav-links a:not(.nav-cta) { display:none; }
-      .hero { grid-template-columns:1fr; gap:2rem; padding:4rem 0 4.5rem; }
-      .hero-note { margin-left:2rem; }
-      .grid, .other-grid, .help { grid-template-columns:1fr; }
-      .other-grid .card { min-height:225px; }
-      .help { gap:1.5rem; margin-top:4rem; }
+      .hero { grid-template-columns:1fr; gap:2rem; padding:4rem 0 4rem; }
+      .hero-note { margin-left:0; }
+      .grid, .help { grid-template-columns:1fr; }
+      .help { gap:1.5rem; margin-top:3.5rem; padding:1.5rem; }
       footer { flex-direction:column; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
@@ -87,39 +83,56 @@
   <div class="shell">
     <nav class="nav" aria-label="Main navigation">
       <a class="wordmark" href="./"><span class="mark">M</span><span>Morphe Builds by Krish</span></a>
-      <div class="nav-links"><a href="#recommended">Recommended</a><a href="#other">Other apps</a><a class="nav-cta" href="#help">How to install</a></div>
+      <div class="nav-links"><a href="#apps">Apps</a><a class="nav-cta" href="#microg">MicroG &amp; Install</a></div>
     </nav>
 
     <header class="hero">
-      <div><div class="kicker">A small library of better builds</div><h1>Patched apps<br>made <span style="color:var(--rust)">simple.</span></h1></div>
-      <p class="hero-note">The latest releases, selected for the people who just want their apps to <em>work.</em></p>
+      <div><div class="kicker">Family Morphe Builds</div><h1>Patched apps<br>made <span style="color:var(--rust)">simple.</span></h1></div>
+      <p class="hero-note">Latest stable Morphe builds of YouTube, YouTube Music, and Reddit — ready to <em>install.</em></p>
     </header>
 
-    <section id="recommended" class="featured">
-      <div class="section-head"><h2>Recommended</h2><span class="section-note">Stable builds first</span></div>
-      <div id="featured" class="grid"><p class="empty">Loading the latest builds…</p></div>
+    <section id="apps" class="apps">
+      <div class="section-head"><h2>Apps</h2><span class="section-note">Stable Morphe builds only</span></div>
+      <div id="app-grid" class="grid"><p class="empty">Loading the latest builds…</p></div>
     </section>
 
-    <details id="other"><summary>Other apps</summary><div id="other-grid" class="grid other-grid"></div></details>
-
-    <section id="help" class="help">
-      <div><strong>Install in a minute.</strong><p style="margin-top:1rem">Download a patched app, open the APK, and allow your browser or file manager to install unknown apps if Android asks. Updates use the same signing key as earlier builds.</p></div>
-      <div class="microg-card"><div class="kicker">Required companion</div><h3>Morphe MicroG</h3><p>MicroG RE is required for the patched YouTube and YouTube Music apps to sign in and work correctly. Install it first, then install the patched app.</p><a class="button primary" href="https://github.com/MorpheApp/MicroG-RE/releases/latest" target="_blank" rel="noopener">Get latest MicroG</a></div>
+    <section id="microg" class="help">
+      <div>
+        <strong>Install in a minute.</strong>
+        <ol class="steps">
+          <li>Install <strong>Morphe MicroG (MicroG RE)</strong> first if you use YouTube or YouTube Music.</li>
+          <li>Download the app APK you want from above.</li>
+          <li>Open the APK and allow your browser or file manager to install unknown apps if Android asks.</li>
+          <li>Future updates use the same signing key, so they install cleanly over earlier builds.</li>
+        </ol>
+      </div>
+      <div class="microg-card">
+        <div>
+          <div class="kicker">Required companion</div>
+          <h3>Morphe MicroG (MicroG RE)</h3>
+          <p style="margin-top:.55rem">MicroG RE is required for patched YouTube and YouTube Music to sign in to your Google account and run properly. Reddit does not need MicroG.</p>
+        </div>
+        <a class="button primary" href="https://github.com/MorpheApp/MicroG-RE/releases/latest" target="_blank" rel="noopener">Download latest MicroG RE</a>
+      </div>
     </section>
-    <footer><span id="updated">Catalog loading…</span><span>Built for your Android devices.</span></footer>
+
+    <footer><span id="updated">Catalog loading…</span><span>Built for family Android devices.</span></footer>
   </div>
 <script>
+  const ALLOWED = ['youtube', 'yt-music', 'reddit'];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const size = bytes => bytes ? `${(bytes / 1048576).toFixed(1)} MB` : 'APK';
-  const card = (app, index, extra = false) => `<article class="card"><div class="card-top"><span class="app-number">${String(index + 1).padStart(2, '0')}</span><span class="source">${esc(app.source || 'Morphe')}</span></div><h3>${esc(app.name)}</h3><p class="tagline">${esc(app.tagline)}</p><div class="meta">Version ${esc(app.version || 'latest')} · ${size(app.size)}<br>Updated ${esc(new Date(app.updated_at).toLocaleDateString())}</div><div class="actions"><a class="button primary" href="${esc(app.download_url)}">Download</a><a class="button secondary" href="${esc(app.release_url)}">Details</a></div></article>`;
+  const card = (app, index) => `<article class="card"><div class="card-top"><span class="app-number">${String(index + 1).padStart(2, '0')}</span><span class="source">${esc(app.source || 'Morphe')}</span></div><h3>${esc(app.name)}</h3><p class="tagline">${esc(app.tagline)}</p><div class="meta">Version ${esc(app.version || 'latest')} · ${size(app.size)}<br>Updated ${esc(new Date(app.updated_at).toLocaleDateString())}</div><div class="actions"><a class="button primary" href="${esc(app.download_url)}">Download</a><a class="button secondary" href="${esc(app.release_url)}">Details</a></div></article>`;
   fetch('catalog.json').then(response => response.json()).then(data => {
-    const featured = new Set(data.featured || []);
-    const primary = data.apps.filter(app => featured.has(app.app));
-    const other = data.apps.filter(app => !featured.has(app.app));
-    document.querySelector('#featured').innerHTML = primary.length ? primary.map((app, i) => card(app, i)).join('') : '<p class="empty">No featured builds are published yet.</p>';
-    document.querySelector('#other-grid').innerHTML = other.length ? other.map((app, i) => card(app, i, true)).join('') : '<p class="empty">No other apps are enabled yet.</p>';
+    const order = new Map(ALLOWED.map((key, index) => [key, index]));
+    const apps = (data.apps || [])
+      .filter(app => order.has(app.app))
+      .sort((a, b) => order.get(a.app) - order.get(b.app));
+    document.querySelector('#app-grid').innerHTML = apps.length
+      ? apps.map((app, i) => card(app, i)).join('')
+      : '<p class="empty">No builds are published yet.</p>';
     document.querySelector('#updated').textContent = `Catalog updated from GitHub Releases · ${data.generated_at === 'local' ? 'preview' : 'build ' + data.generated_at}`;
-  }).catch(() => document.querySelector('#featured').innerHTML = '<p class="empty">The catalog is temporarily unavailable. Please try again later.</p>');
+  }).catch(() => document.querySelector('#app-grid').innerHTML = '<p class="empty">The catalog is temporarily unavailable. Please try again later.</p>');
 </script>
 </body>
 </html>

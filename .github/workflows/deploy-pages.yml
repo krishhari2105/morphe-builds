@@ -9,11 +9,6 @@ on:
     workflows:
       - Watch Morphe releases
       - Build Morphe apps
-      - Build Morphe development apps
-      - Build Piko X
-      - Build Piko development X
-      - Build De-ReVanced Google Photos
-      - Build hoo-dles Proton VPN
     types: [completed]
   workflow_dispatch:
 

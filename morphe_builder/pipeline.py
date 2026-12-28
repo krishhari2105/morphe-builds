@@ -288,7 +288,7 @@ class Builder:
                 self._release_body(source, state, finalized_results),
                 [*outputs, manifest_path, checksums_path],
             )
-            if source_key in {"morphe", "morphe-dev"}:
+            if source_key == "morphe":
                 self.github.prune_build_releases(source_key, release, self.config.sources)
         return manifest
 

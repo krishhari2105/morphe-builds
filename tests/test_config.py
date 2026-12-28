@@ -10,18 +10,12 @@ from morphe_builder.config import CONFIG_DIR, ConfigError, load_config, resolve_
 class ConfigTests(unittest.TestCase):
     def test_repository_configuration_is_valid(self):
         config = load_config()
+        self.assertEqual(set(config.apps), {"youtube", "yt-music", "reddit"})
+        self.assertEqual(set(config.sources), {"morphe"})
         self.assertEqual(config.apps["youtube"].package, "com.google.android.youtube")
         self.assertTrue(config.sources["morphe"].scheduled)
-        self.assertEqual(config.sources["morphe-dev"].channel, "prerelease")
+        self.assertEqual(config.sources["morphe"].channel, "stable")
         self.assertTrue(config.tools.force_full_resource_encode)
-
-    def test_piko_uses_single_mpp_without_shim(self):
-        config = load_config()
-        for source_key in ("piko", "piko-dev"):
-            compatibility = config.sources[source_key].compatibility
-            self.assertEqual(compatibility["patch_mode"], "single-mpp")
-            self.assertEqual(compatibility["shim"], "not-used")
-            self.assertIn("minimum_no_shim_version", compatibility)
 
     def test_patch_selection_merges_defaults_and_app(self):
         config = load_config()

@@ -34,10 +34,6 @@ python -m morphe_builder list-versions --source morphe
 
 If the package is absent, that patch bundle does not support the app. If CLI output changed, update the parser and its fixture tests rather than guessing a version.
 
-## Morphe development source is skipped
-
-`morphe-dev` requires an actual GitHub prerelease. The watcher logs and skips it when no prerelease exists; it never substitutes the newest stable release.
-
 ## Source has no arm64 support
 
 The builder rejects native sources whose ABI set does not contain `arm64-v8a`. Select another APKMirror variant. Architecture-independent APKs are accepted.

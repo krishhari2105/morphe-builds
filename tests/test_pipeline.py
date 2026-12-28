@@ -45,11 +45,6 @@ class PipelineTests(unittest.TestCase):
     def test_source_app_scopes_match_requested_matrix(self):
         expected = {
             "morphe": {"youtube", "yt-music", "reddit"},
-            "morphe-dev": {"youtube", "yt-music", "reddit"},
-            "piko": {"twitter"},
-            "piko-dev": {"twitter"},
-            "de-revanced": {"gphotos"},
-            "hoo-dles": {"proton-vpn"},
         }
         for source_key, apps in expected.items():
             self.assertEqual(set(self.config.sources[source_key].apps), apps)
@@ -60,8 +55,8 @@ class PipelineTests(unittest.TestCase):
 
     def test_single_base_url_is_inferred_for_one_app(self):
         self.assertEqual(
-            self.builder._merge_base_url(["gphotos"], {}, "https://example.com/photos.apk"),
-            {"gphotos": "https://example.com/photos.apk"},
+            self.builder._merge_base_url(["reddit"], {}, "https://example.com/reddit.apk"),
+            {"reddit": "https://example.com/reddit.apk"},
         )
 
     def test_base_urls_json_overrides_single_url(self):
@@ -78,9 +73,9 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(PipelineError, "exactly one selected app"):
             self.builder._merge_base_url(["youtube", "yt-music", "reddit"], {}, "https://example.com/base.apk")
 
-    def test_incompatible_source_app_is_rejected(self):
-        with self.assertRaisesRegex(PipelineError, "not configured"):
-            self.builder._select_apps(self.config.sources["piko"], ["youtube"])
+    def test_unknown_app_is_rejected(self):
+        with self.assertRaisesRegex(PipelineError, "Unknown app"):
+            self.builder._select_apps(self.config.sources["morphe"], ["twitter"])
 
 
 if __name__ == "__main__":

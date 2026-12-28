@@ -12,7 +12,7 @@ Each app defines its display name, Android package, canonical APKMirror listing,
 
 - `github_mirror`: repository URL whose release tags are package IDs and assets use `<package>-<version>[-<versionCode>]-<arch>.<format>`. `nullcpy/apks` is configured as a third-party stock mirror, not a publisher or a latest-version authority.
 - `direct`: a binary HTTPS URL, optionally templated by version. Downloaded metadata must still match the request.
-- `github`: an official upstream repository URL; only non-draft, non-prerelease releases from its current release listing are considered. Proton VPN uses its official Android repository. Older versions absent from the listing may require another source or a manual URL.
+- `github`: an official upstream repository URL; only non-draft, non-prerelease releases from its current release listing are considered. Older versions absent from the listing may require another source or a manual URL.
 - `archive`: `https://archive.org/download/<item>/<package-directory>`; a memoized metadata index selects the exact filename, rather than guessing a URL.
 - `uptodown`: canonical `/android` app page. `apkpure` and `apkcombo`: canonical app page ending in the Android package ID. Only publicly exposed download links are used; challenge-gated sources can remain unavailable.
 
@@ -37,11 +37,7 @@ A source defines:
 - Whether the two-hour watcher includes it.
 - Supported app keys (`["*"]` lets CLI compatibility decide).
 
-`morphe` and `morphe-dev` are scheduled. Other sources remain manual to avoid unexpected high-frequency builds.
-
-### Piko and X-Shim
-
-Current Piko releases use `patch_mode: single-mpp`: the normal Piko `.mpp` bundle is passed to one Morphe patch command. Piko 3.8.0 supports X `12.7.1-release.0`, and X-Shim is not used for X 12.5.0 and newer. Compatibility remains dynamic because the builder asks the resolved MPP for `list-versions`; the documented version is informational. The historical X-Shim was a separate Morphe source used with older X versions through a combined Manager session; this repository does not invent unsupported multi-bundle CLI flags or run shim and Piko as two sequential patch commands.
+`morphe` is scheduled daily to build YouTube, YouTube Music, and Reddit.
 
 ## `patches.json`
 

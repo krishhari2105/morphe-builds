@@ -8,10 +8,6 @@
     "youtube": {
       "enable": [],
       "disable": []
-    },
-    "twitter": {
-      "enable": [],
-      "disable": []
     }
   },
   "sources": {}

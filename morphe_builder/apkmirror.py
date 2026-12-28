@@ -259,14 +259,6 @@ class ApkMirrorResolver:
     def _constructed_release_urls(cls, app: AppConfig, version: str) -> list[str]:
         app_slug = urlsplit(app.apkmirror_url).path.rstrip("/").split("/")[-1]
         version_slug = re.sub(r"[^a-z0-9]+", "-", version.lower().lstrip("v")).strip("-")
-        if app.key == "twitter":
-            prefixes = ["x", app_slug]
-            suffixes = ["release", "release-0-release"]
-            return [
-                urljoin(app.apkmirror_url, f"{prefix}-{version_slug}-{suffix}/")
-                for prefix in prefixes
-                for suffix in suffixes
-            ]
         return [urljoin(app.apkmirror_url, f"{app_slug}-{version_slug}-release/")]
 
     @classmethod

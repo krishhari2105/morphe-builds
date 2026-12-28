@@ -21,35 +21,6 @@ class ApkMirrorTests(unittest.TestCase):
             "https://www.apkmirror.com/apk/google-inc/youtube/youtube-21-04-223-release/",
         )
 
-    def test_constructs_modern_twitter_release_urls(self):
-        app = load_config().apps["twitter"]
-        urls = ApkMirrorResolver._constructed_release_urls(app, "12.7.1-release.0")
-        self.assertEqual(
-            urls[0],
-            "https://www.apkmirror.com/apk/x-corp/twitter/x-12-7-1-release-0-release/",
-        )
-        self.assertIn(
-            "https://www.apkmirror.com/apk/x-corp/twitter/x-12-7-1-release-0-release/",
-            urls,
-        )
-
-    def test_fallback_tries_modern_twitter_release_url(self):
-        app = load_config().apps["twitter"]
-        resolver = ApkMirrorResolver.__new__(ApkMirrorResolver)
-        resolver._html = lambda url, referer=None: ("", url)
-        attempted = []
-
-        def iter_from_release(app, version, link, listing):
-            attempted.append(link.href)
-            if "/x-12-7-1-release-0-release/" in link.href:
-                return iter([("https://download.example/twitter.apk", link.href)])
-            raise RuntimeError("not found")
-
-        resolver._iter_from_release = iter_from_release
-        candidates = resolver.resolve_candidates(app, "12.7.1-release.0")
-        self.assertEqual(candidates[0][0], "https://download.example/twitter.apk")
-        self.assertEqual(attempted[0], "https://www.apkmirror.com/apk/x-corp/twitter/x-12-7-1-release-0-release/")
-
     def test_version_discovery_keeps_newest_release_without_resolving_binary_links(self):
         app = load_config().apps["youtube"]
         resolver = ApkMirrorResolver.__new__(ApkMirrorResolver)
@@ -92,10 +63,10 @@ class ApkMirrorTests(unittest.TestCase):
         )
 
     def test_release_resolution_limits_variant_pages(self):
-        app = load_config().apps["gphotos"]
+        app = load_config().apps["reddit"]
         resolver = ApkMirrorResolver.__new__(ApkMirrorResolver)
         resolver.max_variant_attempts = 3
-        release = Link("https://www.apkmirror.com/release/", "Google Photos")
+        release = Link("https://www.apkmirror.com/release/", "Reddit")
         variant_links = "".join(
             f'<a href="{release.href}variant-{index}-android-apk-download/">arm64-v8a</a>' for index in range(6)
         )
@@ -225,10 +196,10 @@ class ApkMirrorTests(unittest.TestCase):
         self.assertIn("Mozilla/5.0", http.session.headers["User-Agent"])
 
     def test_rate_limit_stops_variant_iteration(self):
-        app = load_config().apps["gphotos"]
+        app = load_config().apps["reddit"]
         resolver = ApkMirrorResolver.__new__(ApkMirrorResolver)
         resolver._html = lambda url, referer=None: (_ for _ in ()).throw(ApkMirrorRateLimited("120"))
-        release = Link("https://www.apkmirror.com/release/", "Google Photos")
+        release = Link("https://www.apkmirror.com/release/", "Reddit")
         with self.assertRaises(ApkMirrorRateLimited) as raised:
             resolver._resolve_from_release(app, "latest", release, app.apkmirror_url)
         self.assertEqual(raised.exception.retry_after, "120")
